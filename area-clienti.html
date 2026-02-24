@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Commerciale – Richiesta Preventivo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+  /* Extra minimi per Commerciale (solo UI interna, senza toccare layout globale) */
+  /* Input mancanti nello style.css */
+    input[type="password"],
+    input[type="date"]{width: 100%;
+      border-radius: 12px;
+      border: 1px solid #C8D7E6;
+      padding: 7px 9px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #F8FAFC;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease, background .15s ease, transform .1s ease;}
+
+  input[type="password"]:focus,
+    input[type="date"]:focus{border-color: #0D9ED9;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2px rgba(13, 158, 217, 0.25);
+      transform: translateY(-1px);}
+
+  .btn-sm{padding: 6px 12px; font-size: 12px;}
+
+  .feedback{display:none;
+      margin-top:6px;
+      padding:8px 10px;
+      border-radius:10px;
+      font-size:12px;
+      border:1px solid #e5e7eb;
+      background:#f8fafc;}
+
+  .feedback.success{background:#dcfce7; border-color:#86efac; color:#166534;}
+
+  .feedback.error{background:#fee2e2; border-color:#fecaca; color:#991b1b;}
+
+  .empty-state{padding: 10px; color:#6b7280; font-size: 12px;}
+
+  .small-muted{font-size: 11px; color:#6b7280;}
+
+  /* --- Step 2 reveal + servizi più visibili (Commerciale) --- */
+    #step2Container{margin-top: 14px;}
+
+  .services-grid{display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+      margin-top: 8px;}
+
+  .services-col{display:flex; flex-direction:column; gap:10px;}
+
+  .service-item{display:flex;
+      align-items:center;
+      gap:10px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid #d1e3f5;
+      background: #f5f7fb;
+      cursor:pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color:#0b315f;
+      transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+      user-select:none;}
+
+  .service-item input{transform: scale(1.15);
+      accent-color: #0D9ED9;}
+
+  .service-item:hover{background:#e5f3ff;
+      border-color:#0d9ed9;
+      box-shadow: 0 6px 16px rgba(13, 158, 217, 0.18);
+      transform: translateY(-1px);}
+
+  .service-item.is-selected{background:#e5f3ff;
+      border-color:#0d9ed9;
+      box-shadow: 0 8px 18px rgba(13, 158, 217, 0.22);}
+
+  .service-item span{display:block; line-height:1.2;}
+  </style>
+
+</head>
+<body class="tool-page">
+  <div class="app-header">
+    <div class="app-header-inner">
+      <div class="app-header-left">
+        <img src="logo-voipvoice.jpg" alt="VoipVoice" style="height:32px;max-width:160px;object-fit:contain;" />
+        <div class="app-header-text">
+          <div class="app-header-kicker">Team AI · Tool interno</div>
+          <h1 class="app-header-title">VoipVoice Operations Hub</h1>
+        </div>
+      </div>
+      <div class="app-header-right">
+        <span class="app-header-pill">Commerciale</span>
+      </div>
+    </div>
+  </div>
+<a href="index.html" class="back-home-btn">← Home⚙️</a>
+
+  <main class="tool-wrapper">
+    <div class="page-header">
+      <div class="page-header-main">
+        <span class="page-tag">Commerciale</span>
+        <h2 class="page-title">
+          Richiesta preventivo
+        </h2>
+      </div>
+      <div class="page-header-side">
+        <span class="page-badge">Commerciale</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>Area Commerciale</h2>
+            <div class="small-muted">Step 1: accesso con nome • Step 2: inserimento dati per il preventivo</div>
+      
+            <h3 class="section-title">Step 1 — Dati di contatto</h3>
+      
+            <form id="clientAccessForm">
+              <div class="field-group">
+                <label for="clientName">Nome <span class="tag-required">Obbligatorio</span></label>
+                <input type="text" id="clientName" placeholder="Es. Mario" required />
+              </div>
+      
+              <div class="field-group">
+                <label for="clientEmail">
+                  Indirizzo e-mail <span class="hint">(opzionale)</span>
+                </label>
+                <input type="email" id="clientEmail" placeholder="esempio@azienda.it" />
+              </div>
+      
+              <button type="submit" class="btn btn-primary btn-block">
+                Accedi alla piattaforma di prenotazione
+              </button>
+      
+              <div id="clientAccessFeedback" class="feedback"></div>
+            </form>
+      
+            <div id="clientWelcome" class="welcome" style="display:none;">
+              Accesso effettuato come <strong id="clientSummaryName"></strong>
+              <span class="small-muted">— i tuoi dati saranno associati alle richieste di preventivo.</span>
+            </div>
+      <div id="step2Container" style="display:none;">
+      
+            <h3 class="section-title">Step 2 — Dettagli per il preventivo</h3>
+      
+            <form id="quoteForm">
+      
+              <div class="field-group">
+                <label for="requestDate">
+                  Data della richiesta <span class="tag-required">*</span>
+                </label>
+                <input type="date" id="requestDate" required />
+              </div>
+      
+              <div class="field-group">
+                <label for="partner">Partner/Reseller <span class="hint">(opzionale)</span></label>
+                <input type="text" id="partner" placeholder="Es. Nome partner" />
+              </div>
+      
+              <div class="field-row field-row-company">
+                <div class="field-group company-group">
+                  <label for="companyName">
+                    Ragione sociale cliente <span class="tag-required">*</span>
+                  </label>
+                  <input type="text" id="companyName" placeholder="Es. Azienda S.r.l." required />
+                </div>
+      
+                <div class="field-group vat-group">
+                  <label for="vatNumber">
+                    Partita IVA <span class="tag-required">*</span>
+                    <span class="hint">(11 cifre, solo numeri)</span>
+                  </label>
+                  <input type="text" id="vatNumber" maxlength="11" placeholder="01234567890" required />
+                </div>
+              </div>
+      
+              <div class="field-row field-row-address-1">
+                <div class="field-group field-via">
+                  <label for="street">
+                    Via <span class="tag-required">*</span>
+                  </label>
+                  <input type="text" id="street" required />
+                </div>
+      
+                <div class="field-group field-streetnumber">
+                  <label for="streetNumber">
+                    N. civico <span class="tag-required">*</span>
+                  </label>
+                  <input type="text" id="streetNumber" required />
+                </div>
+              </div>
+      
+              <div class="field-row field-row-address-2">
+                <div class="field-group field-cap">
+                  <label for="cap">
+                    CAP <span class="tag-required">*</span>
+                  </label>
+                  <input type="text" id="cap" maxlength="5" required />
+                </div>
+      
+                <div class="field-group field-city">
+                  <label for="city">
+                    Città <span class="tag-required">*</span>
+                  </label>
+                  <input type="text" id="city" required />
+                </div>
+      
+                <div class="field-group field-province">
+                  <label for="province">
+                    Provincia <span class="tag-required">*</span>
+                  </label>
+                  <input type="text" id="province" maxlength="2" placeholder="Es. FI" required />
+                </div>
+              </div>
+      
+              <div class="field-group">
+                <label for="coordinates">
+                  Coordinate geografiche
+                  <span class="hint">(obbligatorie se N. civico è vuoto o "SNC")</span>
+                </label>
+                <input type="text" id="coordinates" placeholder="43.7711, 11.2486" />
+              </div>
+      
+              <div class="field-group">
+                <label>
+                  Servizio/i richiesto/i <span class="tag-required">*</span>
+                </label>
+                <span class="hint">Seleziona uno o più servizi:</span>
+      
+                <div class="services-grid">
+                  <div class="services-col">
+                    <label class="service-item"><input type="checkbox" name="serviceOptions" value="FIBRA ILC 50" /><span>FIBRA ILC 50</span></label>
+                    <label class="service-item"><input type="checkbox" name="serviceOptions" value="FIBRA ILC 100" /><span>FIBRA ILC 100</span></label>
+                    <label class="service-item"><input type="checkbox" name="serviceOptions" value="FIBRA ILC 200" /><span>FIBRA ILC 200</span></label>
+                    <label class="service-item"><input type="checkbox" name="serviceOptions" value="FIBRA ILC 300" /><span>FIBRA ILC 300</span></label>
+                    <label class="service-item"><input type="checkbox" name="serviceOptions" value="FIBRA ILC 500" /><span>FIBRA ILC 500</span></label>
+                    <label class="service-item"><input type="checkbox" name="serviceOptions" value="FIBRA ILC 1000" /><span>FIBRA ILC 1000</span></label>
+                    <label class="service-item"><input type="checkbox" name="serviceOptions" value="FTTO NEXT 1000" /><span>FTTO NEXT 1000</span></label>
+                  </div>
+      
+                  <div class="services-col">
+                    <label class="service-item"><input type="checkbox" name="serviceOptions" value="VOIPAIR GHIBLI" /><span>VOIPAIR GHIBLI</span></label>
+                    <label class="service-item"><input type="checkbox" name="serviceOptions" value="VOIPAIR GHIBLI PLUS" /><span>VOIPAIR GHIBLI PLUS</span></label>
+                    <label class="service-item"><input type="checkbox" name="serviceOptions" value="VOIPAIR TOP 1" /><span>VOIPAIR TOP 1</span></label>
+                    <label class="service-item"><input type="checkbox" name="serviceOptions" value="VOIPAIR TOP 2" /><span>VOIPAIR TOP 2</span></label>
+                    <label class="service-item"><input type="checkbox" name="serviceOptions" value="VOIPAIR TOP 3" /><span>VOIPAIR TOP 3</span></label>
+                    <label class="service-item"><input type="checkbox" name="serviceOptions" value="VOIPAIR TOP 4" /><span>VOIPAIR TOP 4</span></label>
+                    <label class="service-item"><input type="checkbox" name="serviceOptions" value="VOIPAIR TOP 5" /><span>VOIPAIR TOP 5</span></label>
+                    <label class="service-item"><input type="checkbox" name="serviceOptions" value="VOIPAIR TOP 6" /><span>VOIPAIR TOP 6</span></label>
+                  </div>
+                </div>
+              </div>
+      
+              <div class="field-group">
+                <label>Servizi opzionali <span class="hint">(opzionale)</span></label>
+                <div class="services-col">
+                  <label class="service-item"><input type="checkbox" name="optionalServices" value="16 indirizzi IP" /><span>16 indirizzi IP</span></label>
+                  <label class="service-item"><input type="checkbox" name="optionalServices" value="Backup FWA" /><span>Backup FWA</span></label>
+                </div>
+              </div>
+      
+              <button type="submit" class="btn btn-primary btn-block">
+                Invia richiesta di preventivo all'Executive
+              </button>
+      
+              <div id="quoteFeedback" class="feedback"></div>
+            </form>
+      
+            <p class="required-note">*: Campo obbligatorio</p>
+    
+      </div>
+</section>
+  </main>
+
+  <script>
+// --- Utilities per localStorage ---
+    function loadQuotes() {
+      try {
+        const data = localStorage.getItem("mockapp_quotes");
+        return data ? JSON.parse(data) : [];
+      } catch (e) {
+        console.warn("Errore nel caricamento quotes:", e);
+        return [];
+      }
+    }
+    function saveQuotes(quotes) { localStorage.setItem("mockapp_quotes", JSON.stringify(quotes)); }
+
+    // Archivio permanente di tutte le richieste
+    function loadArchive() {
+      try {
+        const data = localStorage.getItem("mockapp_quotes_archive");
+        return data ? JSON.parse(data) : [];
+      } catch (e) {
+        console.warn("Errore nel caricamento archivio:", e);
+        return [];
+      }
+    }
+    function saveArchive(archive) { localStorage.setItem("mockapp_quotes_archive", JSON.stringify(archive)); }
+
+    // Helpers per feedback
+    function showFeedback(el, message, type) {
+      el.textContent = message;
+      el.classList.remove("success", "error");
+      el.classList.add(type);
+      el.style.display = "block";
+    }
+    function clearFeedback(el) {
+      el.style.display = "none";
+      el.textContent = "";
+      el.classList.remove("success", "error");
+    }
+
+    // Helpers per data odierna (formato YYYY-MM-DD)
+    function getTodayDateString() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const clientAccessForm = document.getElementById("clientAccessForm");
+      const quoteForm = document.getElementById("quoteForm");
+      const step2Container = document.getElementById("step2Container");
+      const clientAccessFeedback = document.getElementById("clientAccessFeedback");
+      const quoteFeedback = document.getElementById("quoteFeedback");
+      const clientWelcome = document.getElementById("clientWelcome");
+      const clientSummaryName = document.getElementById("clientSummaryName");
+      const clientNameInput = document.getElementById("clientName");
+      const clientEmailInput = document.getElementById("clientEmail");
+      const requestDateInput = document.getElementById("requestDate");
+      const streetNumberInput = document.getElementById("streetNumber");
+      const coordinatesInput = document.getElementById("coordinates");
+
+      let currentClient = null;
+
+      // Preimposta data richiesta come oggi
+      if (requestDateInput) {
+        const today = new Date();
+        if ("valueAsDate" in requestDateInput) {
+          requestDateInput.valueAsDate = today;
+        } else {
+          requestDateInput.value = getTodayDateString();
+        }
+      }
+
+      // Gestione obbligatorietà coordinate in base al N. civico
+      function updateCoordinatesRequiredState() {
+        const streetNumberVal = streetNumberInput.value.trim();
+        const coordinatesVal = coordinatesInput.value.trim();
+
+        const coordinatesRequired =
+          streetNumberVal === "" || streetNumberVal.toUpperCase() === "SNC";
+
+        if (coordinatesRequired && !coordinatesVal) {
+          coordinatesInput.classList.add("error-border");
+        } else {
+          coordinatesInput.classList.remove("error-border");
+        }
+
+        return coordinatesRequired;
+      }
+
+      streetNumberInput.addEventListener("input", updateCoordinatesRequiredState);
+      coordinatesInput.addEventListener("input", updateCoordinatesRequiredState);
+
+      
+      // Evidenzia graficamente i servizi selezionati
+      function syncServiceSelection() {
+        document.querySelectorAll(".service-item").forEach((label) => {
+          const cb = label.querySelector('input[type="checkbox"]');
+          if (!cb) return;
+          label.classList.toggle("is-selected", cb.checked);
+        });
+      }
+      document.addEventListener("change", (e) => {
+        const t = e.target;
+        if (t && t.matches('input[name="serviceOptions"], input[name="optionalServices"]')) {
+          syncServiceSelection();
+        }
+      });
+      // inizializza stato
+      syncServiceSelection();
+
+// --- STEP 1: Accesso cliente ---
+      clientAccessForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        clearFeedback(clientAccessFeedback);
+
+        const name = clientNameInput.value.trim();
+        const email = clientEmailInput.value.trim();
+
+        if (!name) {
+          showFeedback(clientAccessFeedback, "Inserisci il nome per proseguire.", "error");
+          return;
+        }
+
+        currentClient = { name, email };
+        clientSummaryName.textContent = email ? `${name} (${email})` : name;
+
+        clientWelcome.style.display = "block";
+        clientNameInput.readOnly = true;
+        clientEmailInput.readOnly = true;
+
+        showFeedback(
+          clientAccessFeedback,
+          "Accesso effettuato. Puoi ora compilare la richiesta di preventivo.",
+          "success"
+        );
+
+        // mostra Step 2 solo dopo Step 1
+        step2Container.style.display = "block";
+        quoteForm.style.opacity = "1";
+        quoteForm.style.pointerEvents = "auto";
+        setTimeout(() => step2Container.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      });
+
+      // --- STEP 2: Invio richiesta preventivo ---
+      quoteForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        clearFeedback(quoteFeedback);
+
+        if (!currentClient) {
+          showFeedback(quoteFeedback, "Prima effettua l’accesso inserendo almeno il nome.", "error");
+          return;
+        }
+
+        const vat = document.getElementById("vatNumber").value.trim();
+        const vatRegex = /^[0-9]{11}$/;
+        if (!vatRegex.test(vat)) {
+          showFeedback(quoteFeedback, "La Partita IVA deve contenere esattamente 11 cifre numeriche.", "error");
+          return;
+        }
+
+        const street = document.getElementById("street").value.trim();
+        const streetNumberVal = streetNumberInput.value.trim();
+        const cap = document.getElementById("cap").value.trim();
+        const city = document.getElementById("city").value.trim();
+        const province = document.getElementById("province").value.trim().toUpperCase();
+        const coordinatesVal = coordinatesInput.value.trim();
+
+        // Verifica coordinate obbligatorie
+        const coordinatesRequired = updateCoordinatesRequiredState();
+        if (coordinatesRequired && !coordinatesVal) {
+          showFeedback(
+            quoteFeedback,
+            'Quando il N. civico è vuoto o "SNC", le coordinate geografiche sono obbligatorie.',
+            "error"
+          );
+          return;
+        }
+
+        const selectedServices = Array.from(
+          document.querySelectorAll('input[name="serviceOptions"]:checked')
+        ).map((cb) => cb.value);
+
+        if (!selectedServices.length) {
+          showFeedback(quoteFeedback, "Seleziona almeno un servizio richiesto.", "error");
+          return;
+        }
+
+        const optionalServices = Array.from(
+          document.querySelectorAll('input[name="optionalServices"]:checked')
+        ).map((cb) => cb.value);
+
+        const quote = {
+          clientName: currentClient.name,
+          clientEmail: currentClient.email || "",
+          requestDate: document.getElementById("requestDate").value,
+          partner: document.getElementById("partner").value.trim(),
+          companyName: document.getElementById("companyName").value.trim(),
+          vatNumber: vat,
+          street,
+          streetNumber: streetNumberVal,
+          cap,
+          city,
+          province,
+          coordinates: coordinatesVal,
+          service: selectedServices.join(", "),
+          optionalServices: optionalServices.join(", "),
+          createdAt: new Date().toISOString()
+        };
+
+        const requiredFields = ["requestDate","companyName","vatNumber","street","streetNumber","cap","city","province","service"];
+        for (const field of requiredFields) {
+          if (!quote[field] || quote[field].length === 0) {
+            showFeedback(quoteFeedback, "Compila tutti i campi obbligatori (*).", "error");
+            return;
+          }
+        }
+
+        // Salva nella lista attiva (per la vista Executive)
+        const quotes = loadQuotes();
+        quotes.push(quote);
+        saveQuotes(quotes);
+
+        // Salva anche nell'archivio permanente (per export)
+        const archive = loadArchive();
+        archive.push(quote);
+        saveArchive(archive);
+
+        showFeedback(
+          quoteFeedback,
+          "Richiesta inviata correttamente all'area Executive (salvata in questa simulazione).",
+          "success"
+        );
+
+        // reset campi non bloccati
+        document.getElementById("partner").value = "";
+        document.getElementById("companyName").value = "";
+        document.getElementById("vatNumber").value = "";
+        document.getElementById("street").value = "";
+        streetNumberInput.value = "";
+        document.getElementById("cap").value = "";
+        document.getElementById("city").value = "";
+        document.getElementById("province").value = "";
+        coordinatesInput.value = "";
+        coordinatesInput.classList.remove("error-border");
+
+        document.querySelectorAll('input[name="serviceOptions"]').forEach((cb) => (cb.checked = false));
+        document.querySelectorAll('input[name="optionalServices"]').forEach((cb) => (cb.checked = false));
+      });
+    });
+  </script>
+</body>
+</html>

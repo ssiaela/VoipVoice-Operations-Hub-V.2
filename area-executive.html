@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Executive – Richieste Preventivo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    
+    /* --- Refinement "professionale" (solo Executive/Commerciale) --- */
+    .tool-wrapper{ padding-top: 14px; }
+    .back-home-btn{ margin: 14px 24px 0; }
+    @media (max-width: 900px){ .back-home-btn{ margin-left: 16px; margin-right: 16px; } }
+
+    /* Titolo card più coerente */
+    .card h2{ margin: 0 0 12px; font-size: 18px; color: #0b315f; }
+
+    /* Due colonne per i blocchi login/registrazione su desktop */
+    @media (min-width: 980px){
+      .auth-forms{ flex-direction: row; align-items: stretch; }
+      .auth-block{ flex: 1; }
+      .divider-label{ display:none; }
+    }
+
+    /* Tabelle più leggibili */
+    .table-wrapper{ box-shadow: inset 0 0 0 1px rgba(15,23,42,0.04); }
+    thead th{ font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color:#0b315f; }
+    
+/* Allineamento grafico Executive/Commerciale al resto del progetto */
+    body.tool-page{
+      margin:0;
+      padding:0;
+    }
+
+    .tool-wrapper{
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 24px 32px;
+    }
+
+    .page-logo{
+      height: 34px;
+      max-width: 180px;
+      object-fit: contain;
+      display:block;
+    }
+
+    /* Input mancanti nello style.css */
+    input[type="password"],
+    input[type="date"]{
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid #C8D7E6;
+      padding: 7px 9px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #F8FAFC;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease, background .15s ease, transform .1s ease;
+    }
+    input[type="password"]:focus,
+    input[type="date"]:focus{
+      border-color: #0D9ED9;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2px rgba(13, 158, 217, 0.25);
+      transform: translateY(-1px);
+    }
+
+    /* Utility usate nelle pagine */
+    .btn-block{ width:100%; justify-content:center; }
+    .btn-sm{ padding: 6px 12px; font-size: 12px; }
+
+    .feedback{
+      display:none;
+      margin-top:6px;
+      padding:8px 10px;
+      border-radius:10px;
+      font-size:12px;
+      border:1px solid #e5e7eb;
+      background:#f8fafc;
+    }
+    .feedback.success{ background:#dcfce7; border-color:#86efac; color:#166534; }
+    .feedback.error{ background:#fee2e2; border-color:#fecaca; color:#991b1b; }
+
+    .auth-forms{ display:flex; flex-direction:column; gap:12px; }
+    .auth-block{
+      padding: 12px 12px 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px dashed #d1d5db;
+    }
+    .auth-block h3{ margin:0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing:.05em; }
+
+    .divider-label{
+      text-align:center;
+      margin: 4px 0;
+      font-size: 11px;
+      color: #6b7280;
+      position: relative;
+    }
+    .divider-label::before, .divider-label::after{
+      content:"";
+      position:absolute;
+      top:50%;
+      width:38%;
+      height:1px;
+      background:#e5e7eb;
+    }
+    .divider-label::before{ left:0; }
+    .divider-label::after{ right:0; }
+
+    .backoffice-panel{
+      margin-top: 14px;
+      background:#ffffff;
+      border:1px solid #E2E8F0;
+      border-radius:16px;
+      padding:14px;
+      display:none;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.06);
+    }
+    .backoffice-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:8px;
+    }
+
+    .table-wrapper{
+      max-height: 420px;
+      overflow:auto;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      background:#fff;
+    }
+    table{ width:100%; border-collapse: collapse; font-size: 12px; }
+    thead{ background:#E5F4FB; position: sticky; top:0; }
+    th, td{ padding: 8px 10px; border-bottom: 1px solid #eef2f7; vertical-align: top; text-align:left; }
+    th{ white-space: nowrap; }
+
+    .empty-state{ padding: 10px; color:#6b7280; font-size: 12px; }
+    .small-muted{ font-size: 11px; color:#6b7280; }
+    .export-filters{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-bottom: 8px;
+    }
+    .export-filters label{ font-size: 12px; text-transform: none; letter-spacing:0; font-weight:600; }
+  </style>
+  </head>
+<body class="tool-page">
+  <div class="app-header">
+    <div class="app-header-inner">
+      <div class="app-header-left">
+        <img src="logo-voipvoice.jpg" alt="VoipVoice" style="height:32px;max-width:160px;object-fit:contain;" />
+        <div class="app-header-text">
+          <div class="app-header-kicker">Team AI · Tool interno</div>
+          <h1 class="app-header-title">VoipVoice Operations Hub</h1>
+        </div>
+      </div>
+      <div class="app-header-right">
+        <span class="app-header-pill">Executive</span>
+      </div>
+    </div>
+  </div>
+
+  <a href="index.html" class="back-home-btn">← Home⚙️</a>
+
+  <main class="tool-wrapper">
+    <div class="page-header">
+      <div class="page-header-main">
+        <span class="page-tag">Executive</span>
+        <h2 class="page-title">Richieste preventivo</h2>
+      </div>
+      <div class="page-header-side">
+        <span class="page-badge">Executive</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>Area Executive</h2>
+
+      <div id="backofficePanel" class="backoffice-panel" style="display:block;">
+        <div class="backoffice-header">
+          <h3 id="boWelcomeTitle">Richieste ricevute</h3>
+        </div>
+
+        <p class="small-muted">
+          Questo pannello mostra le richieste attive inserite dai clienti in questa simulazione
+          (salvate su localStorage del browser).<br>
+          L'archivio storico delle richieste è esportabile in CSV anche dopo l'eliminazione delle singole righe.
+        </p>
+
+        <div class="export-filters">
+          <span><strong>Esporta archivio richieste</strong></span>
+          <label for="exportDateFrom">Da data:</label>
+          <input type="date" id="exportDateFrom" />
+          <label for="exportDateTo">A data:</label>
+          <input type="date" id="exportDateTo" />
+          <button id="exportArchiveBtn" class="btn btn-secondary btn-sm" type="button">Esporta CSV</button>
+        </div>
+
+        <div id="boNotification" class="feedback success" style="display:none;"></div>
+
+        <div id="requestsContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // --- Utilities per localStorage (richieste) ---
+    function loadQuotes() {
+      try {
+        const data = localStorage.getItem("mockapp_quotes");
+        return data ? JSON.parse(data) : [];
+      } catch (e) {
+        console.warn("Errore nel caricamento richieste:", e);
+        return [];
+      }
+    }
+    function saveQuotes(quotes) {
+      try { localStorage.setItem("mockapp_quotes", JSON.stringify(quotes)); } catch(e) {}
+    }
+
+    function loadArchive() {
+      try {
+        const data = localStorage.getItem("mockapp_quotes_archive");
+        return data ? JSON.parse(data) : [];
+      } catch (e) {
+        console.warn("Errore nel caricamento archivio:", e);
+        return [];
+      }
+    }
+    function saveArchive(items) {
+      try { localStorage.setItem("mockapp_quotes_archive", JSON.stringify(items)); } catch(e) {}
+    }
+
+    function toCsvValue(value) {
+      const str = String(value ?? "");
+      // CSV separato da ';' - escape di base
+      if (str.includes(";") || str.includes("\n") || str.includes("\"")) {
+        return '"' + str.replaceAll('"', '""') + '"';
+      }
+      return str;
+    }
+
+    function showNotice(message) {
+      const el = document.getElementById("boNotification");
+      if (!el) return;
+      el.textContent = message;
+      el.style.display = "block";
+      clearTimeout(window.__vvNoticeT);
+      window.__vvNoticeT = setTimeout(() => { el.style.display = "none"; }, 2500);
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const requestsContainer = document.getElementById("requestsContainer");
+      const exportArchiveBtn = document.getElementById("exportArchiveBtn");
+      const exportDateFrom = document.getElementById("exportDateFrom");
+      const exportDateTo = document.getElementById("exportDateTo");
+
+      // Export archivio
+      exportArchiveBtn.addEventListener("click", function () {
+        const from = exportDateFrom.value ? new Date(exportDateFrom.value) : null;
+        const to = exportDateTo.value ? new Date(exportDateTo.value) : null;
+
+        const archive = loadArchive();
+        const filtered = archive.filter((q) => {
+          if (!q.createdAt && !q.requestDate) return true;
+          const base = q.createdAt || q.requestDate;
+          const d = new Date(base);
+          if (from && d < from) return false;
+          if (to) {
+            // includi anche la data "to"
+            const toEnd = new Date(to.getTime());
+            toEnd.setHours(23,59,59,999);
+            if (d > toEnd) return false;
+          }
+          return true;
+        });
+
+        if (!filtered.length) {
+          showNotice("Nessuna richiesta in archivio per il periodo selezionato.");
+          return;
+        }
+
+        let csv = "Data richiesta;Partner/Reseller;Cliente;Partita IVA;Via;Civico;CAP;Città;Provincia;Indirizzo;Coordinate;Servizi;Servizi opzionali;Contatto;Email;Creato il\n";
+        filtered.forEach((q) => {
+          const address = `${q.street || ""} ${q.streetNumber || ""}, ${q.cap || ""} ${q.city || ""} (${q.province || ""})`;
+          const row = [
+            q.requestDate || "",
+            q.partner || "",
+            q.companyName || "",
+            q.vatNumber || "",
+            q.street || "",
+            q.streetNumber || "",
+            q.cap || "",
+            q.city || "",
+            q.province || "",
+            address,
+            q.coordinates || "",
+            q.service || "",
+            q.optionalServices || "",
+            q.clientName || "",
+            q.clientEmail || "",
+            q.createdAt || ""
+          ].map(toCsvValue);
+          csv += row.join(";") + "\n";
+        });
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "archivio_richieste_executive.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showNotice("Archivio esportato.");
+      });
+
+      // Event delegation: elimina richiesta attiva (spostandola in archivio)
+      requestsContainer.addEventListener("click", function (e) {
+        const btn = e.target.closest(".btn-delete");
+        if (!btn) return;
+
+        const index = parseInt(btn.dataset.index, 10);
+        if (isNaN(index)) return;
+
+        const quotes = loadQuotes();
+        if (index < 0 || index >= quotes.length) return;
+
+        const removed = quotes.splice(index, 1)[0];
+        saveQuotes(quotes);
+
+        // append in archive
+        const archive = loadArchive();
+        removed.createdAt = removed.createdAt || new Date().toISOString();
+        archive.unshift(removed);
+        saveArchive(archive.slice(0, 1000));
+
+        renderQuotesTable();
+        showNotice("Richiesta eliminata (archiviata).");
+      });
+
+      function renderQuotesTable() {
+        const quotes = loadQuotes();
+
+        if (!quotes.length) {
+          requestsContainer.innerHTML =
+            '<div class="empty-state">Nessuna richiesta presente al momento.</div>';
+          return;
+        }
+
+        let html = '<div class="table-wrapper"><table>';
+        html += "<thead><tr>" +
+          "<th>Data richiesta</th>" +
+          "<th>Partner/Reseller</th>" +
+          "<th>Cliente</th>" +
+          "<th>Partita IVA</th>" +
+          "<th>Indirizzo</th>" +
+          "<th>Coordinate</th>" +
+          "<th>Servizi</th>" +
+          "<th>Servizi opzionali</th>" +
+          "<th>Contatto</th>" +
+          "<th>Azioni</th>" +
+          "</tr></thead><tbody>";
+
+        quotes.forEach((q, index) => {
+          const address = `${q.street || ""} ${q.streetNumber || ""}, ${q.cap || ""} ${q.city || ""} (${q.province || ""})`;
+          html += "<tr>";
+          html += `<td>${q.requestDate || ""}</td>`;
+          html += `<td>${q.partner || "-"}</td>`;
+          html += `<td>${q.companyName || ""}</td>`;
+          html += `<td>${q.vatNumber || ""}</td>`;
+          html += `<td>${address}</td>`;
+          html += `<td>${q.coordinates || "-"}</td>`;
+          html += `<td>${q.service || ""}</td>`;
+          html += `<td>${q.optionalServices || "-"}</td>`;
+          html += `<td>${q.clientName || ""}<br/><span class="small-muted">${q.clientEmail || ""}</span></td>`;
+          html += `<td><button type="button" class="btn btn-secondary btn-sm btn-delete" data-index="${index}">Elimina</button></td>`;
+          html += "</tr>";
+        });
+
+        html += "</tbody></table></div>";
+        requestsContainer.innerHTML = html;
+      }
+
+      renderQuotesTable();
+    });
+  </script>
+</body>
+</html>
